@@ -6,7 +6,7 @@
       "framework": "express",
       "installCommand": "cd .. && npm install",
       "buildCommand": "npm run build:vercel",
-      "entrypoint": "dist/app.mjs"
+      "entrypoint": "vercel-entry.mjs"
     },
     "web": {
       "root": "web",
