@@ -8,13 +8,13 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://REPLACE-WITH-YOUR-API-DOMAIN"
+        "EXPO_PUBLIC_API_URL": "https://mscraftiful-iv.vercel.app/"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://REPLACE-WITH-YOUR-API-DOMAIN"
+        "EXPO_PUBLIC_API_URL": "https://mscraftiful-iv.vercel.app"
       }
     }
   },
