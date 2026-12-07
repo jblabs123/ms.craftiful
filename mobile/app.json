@@ -1,14 +1,19 @@
 {
   "expo": {
     "name": "Ms. Craftiful Owner",
-    "slug": "ms-craftiful-owner",
+    "slug": "mscraftiful",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "mscraftiful",
     "android": {
       "package": "com.mscraftiful.owner",
-      "permissions": ["POST_NOTIFICATIONS"]
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.mscraftiful.owner"
@@ -19,21 +24,24 @@
       [
         "expo-notifications",
         {
-          "color": "#C83E5B",
+          "color": "#5B24A3",
           "defaultChannel": "orders"
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Ms. Craftiful to use your photos for designs, the payment QR code and chat."
+          "photosPermission": "Allow Ms. Craftiful to use your photos for designs, the payment QR code and chat.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "2eb7366e-bb1e-44d4-9d27-4b631103475d"
       }
-    }
+    },
+    "owner": "jblats-team"
   }
 }
