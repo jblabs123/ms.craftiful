@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Ms. Craftiful Owner",
+    "slug": "ms-craftiful-owner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "mscraftiful",
+    "android": {
+      "package": "com.mscraftiful.owner",
+      "permissions": ["POST_NOTIFICATIONS"]
+    },
+    "ios": {
+      "bundleIdentifier": "com.mscraftiful.owner"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "color": "#C83E5B",
+          "defaultChannel": "orders"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Ms. Craftiful to use your photos for designs, the payment QR code and chat."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}

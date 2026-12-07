@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+mobile/.expo/
+mobile/android/
+mobile/ios/
+mobile/google-services.json
+*.log

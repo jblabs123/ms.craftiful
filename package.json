@@ -1,0 +1,15 @@
+{
+  "name": "ms-craftiful",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "build:web": "npm run build -w web",
+    "typecheck": "npm run typecheck -w @craftiful/shared && npm run typecheck -w server && npm run typecheck -w web"
+  }
+}
