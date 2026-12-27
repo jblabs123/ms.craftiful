@@ -1,0 +1,66 @@
+/* Seasonal themes for the buyer pages. BuyerLayout sets data-season on <html>. */
+
+/* The animation sits above page and section backgrounds, and below everything you read or click. */
+.season-canvas { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+[data-season] :is(.page, .section__inner, .hero, .cta) > * { position: relative; z-index: 1; }
+[data-season] .foot { position: relative; z-index: 1; }
+
+/* ---------- Palettes: same roles as :root in styles.css ---------- */
+[data-season='new-year'] {
+  --ink: #2c2430; --cream: #fffaf0; --orange: #f2c14e; --brown: #96262a; --pink: #cf3f3f; --pink-dark: #a92a30;
+  --blush: #dfe9f8; --purple: #24508f; --sand: #fbf1d9; --line: #eadfc8; --check: rgba(63, 116, 196, 0.2); --spark: #cf3f3f;
+}
+[data-season='valentines'] {
+  --ink: #3d1418; --cream: #fff5f3; --orange: #f5a9b4; --brown: #6e1118; --pink: #d63a55; --pink-dark: #ac1f3a;
+  --blush: #fbdadf; --purple: #8f1424; --sand: #fdeaea; --line: #f0cfd2; --muted: #7d5054; --check: rgba(214, 58, 85, 0.2); --spark: #ffd9de;
+}
+[data-season='easter'] {
+  --ink: #40282b; --cream: #fffaf1; --orange: #f0b8c0; --brown: #5a6b3a; --pink: #c9576f; --pink-dark: #a43c55;
+  --blush: #fbe1e4; --purple: #9c3d56; --sand: #f7f1df; --line: #ecd8d3; --check: rgba(219, 160, 171, 0.4); --spark: #fffaf1;
+}
+[data-season='mothers-day'] {
+  --ink: #37293f; --cream: #fff9fa; --orange: #f9c651; --brown: #2c6a5b; --pink: #e0566b; --pink-dark: #b83a55;
+  --blush: #fde1e6; --purple: #69489f; --sand: #f6f0fb; --line: #e8dbec; --muted: #6f5b74; --check: rgba(165, 147, 207, 0.28); --spark: #69489f;
+}
+[data-season='pride'] {
+  --ink: #2e2745; --cream: #fffbf3; --orange: #fbcf5a; --brown: #1f5f96; --pink: #dd4a80; --pink-dark: #b32f66;
+  --blush: #fbdce8; --purple: #6a3bab; --sand: #eef7fb; --line: #e2dcee; --muted: #645a7a; --check: rgba(111, 166, 220, 0.3); --spark: #fff;
+}
+[data-season='halloween'] {
+  --ink: #35203a; --cream: #fff8ee; --orange: #f7a254; --brown: #6b3a80; --pink: #d64f7a; --pink-dark: #ae2f5c;
+  --blush: #fbdcdf; --purple: #5a2f8c; --sand: #fdf0de; --line: #eddbd9; --muted: #705872; --check: rgba(247, 164, 92, 0.35); --spark: #5a2f8c;
+}
+[data-season='christmas'] {
+  --ink: #2a2118; --cream: #fdf7ea; --orange: #e3b565; --brown: #8c1c22; --pink: #bf2f38; --pink-dark: #96202a;
+  --blush: #f5e4d3; --purple: #1f5233; --sand: #f3ecd8; --line: #e6d8bd; --check: rgba(47, 106, 66, 0.2); --spark: #e3b565;
+}
+
+/* ---------- Wrapping paper behind, paper sheets in front ---------- */
+html[data-season]:not([data-season='original']) {
+  & body { background: var(--page-bg); }
+  & .hero { background: var(--hero-bg); }
+  & :is(.hero__text, .page, .section:not(.tint) > .section__inner) {
+    background-color: var(--cream); border-radius: 28px; box-shadow: 0 10px 30px rgba(40, 15, 20, 0.16);
+  }
+  & .hero__text { padding: clamp(1.5rem, 3.5vw, 2.75rem); }
+  & .section:not(.tint) { padding: clamp(2rem, 5vw, 4rem) clamp(0.9rem, 5vw, 5rem); }
+  & .section:not(.tint) > .section__inner { padding: clamp(1.5rem, 4vw, 3.25rem); }
+  & .page { width: min(1100px, 100% - 1.5rem); margin-block: clamp(0.75rem, 3vw, 2.25rem); }
+}
+
+/* The scalloped edge above the last section matches the page behind it. */
+[data-season='new-year'] { --page-edge: #fffbf0; }
+[data-season='valentines'] { --page-edge: #7a171d; }
+[data-season='easter'] { --page-edge: #f3dcd9; }
+[data-season='mothers-day'] { --page-edge: #eeebf7; }
+[data-season='pride'] { --page-edge: #d3bdea; }
+[data-season='halloween'] { --page-edge: #f9d8d7; }
+[data-season='christmas'] { --page-edge: #1c3a26; }
+
+/* A soft halo keeps small text readable while an icon passes behind it. */
+[data-season] :is(.lead, .sub, .feats p, .how b, .how span, .cta p, .page > p, .page > section > p, .line-total, .status-head p) {
+  --halo: var(--cream);
+  text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo), 0 0 8px var(--halo);
+}
+[data-season] .tint :is(.how b, .how span) { --halo: var(--blush); }
+[data-season] .cta p { --halo: var(--orange); }

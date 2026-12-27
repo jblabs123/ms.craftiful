@@ -142,7 +142,7 @@ label.inline input[type='number'] { width: 90px; }
   display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: center; gap: 2rem;
   padding: clamp(2.5rem, 7vw, 6rem) clamp(1rem, 6vw, 6rem); border-bottom: 3px solid var(--pink);
   background-color: #ffefd2;
-  background-image: linear-gradient(90deg, rgba(244, 169, 78, 0.38) 50%, transparent 50%), linear-gradient(rgba(244, 169, 78, 0.38) 50%, transparent 50%);
+  background-image: linear-gradient(90deg, var(--check, rgba(244, 169, 78, 0.38)) 50%, transparent 50%), linear-gradient(var(--check, rgba(244, 169, 78, 0.38)) 50%, transparent 50%);
   background-size: 56px 56px;
 }
 .hero h1 { margin: 0; font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: 1; text-shadow: 4px 4px 0 var(--orange); }
@@ -164,10 +164,10 @@ label.inline input[type='number'] { width: 90px; }
 .pin:hover { animation: pop 0.7s both, wiggle 0.6s; }
 .pin b { color: var(--pink); font-size: 1.7rem; }
 .size { position: absolute; bottom: 0; padding: 0.25rem 0.9rem; border-radius: 999px; background: #fff; color: var(--brown); font-size: 0.9rem; font-weight: 800; }
-.spark { position: absolute; font-style: normal; color: var(--purple); animation: twinkle 2.4s ease-in-out infinite; }
+.spark { position: absolute; font-style: normal; color: var(--spark, var(--purple)); animation: twinkle 2.4s ease-in-out infinite; }
 .s1 { top: 6%; left: 12%; font-size: 2rem; }
-.s2 { top: 20%; right: 6%; font-size: 1.3rem; color: var(--pink); animation-delay: 0.8s; }
-.s3 { bottom: 14%; left: 4%; font-size: 1.1rem; color: var(--brown); animation-delay: 1.5s; }
+.s2 { top: 20%; right: 6%; font-size: 1.3rem; color: var(--spark, var(--pink)); animation-delay: 0.8s; }
+.s3 { bottom: 14%; left: 4%; font-size: 1.1rem; color: var(--spark, var(--brown)); animation-delay: 1.5s; }
 @keyframes pop { 0% { transform: rotate(-14deg) scale(0.6); opacity: 0; } }
 @keyframes wiggle { 25% { transform: rotate(-2deg); } 75% { transform: rotate(11deg); } }
 @keyframes twinkle { 50% { transform: scale(0.5) rotate(40deg); opacity: 0.4; } }
@@ -192,7 +192,7 @@ label.inline input[type='number'] { width: 90px; }
 .craft-card {
   display: flex; flex-direction: column; padding: 10px 10px 0; overflow: hidden; border: 3px solid var(--brown); color: var(--ink); text-decoration: none;
   background-color: var(--sand);
-  background-image: linear-gradient(90deg, rgba(246, 200, 119, 0.5) 50%, transparent 50%), linear-gradient(rgba(246, 200, 119, 0.5) 50%, transparent 50%);
+  background-image: linear-gradient(90deg, var(--check, rgba(246, 200, 119, 0.5)) 50%, transparent 50%), linear-gradient(var(--check, rgba(246, 200, 119, 0.5)) 50%, transparent 50%);
   background-size: 44px 44px; transition: transform 0.2s;
 }
 .craft-card:nth-child(odd) { transform: rotate(-1.2deg); }
@@ -278,7 +278,7 @@ label.inline input[type='number'] { width: 90px; }
 .set-card {
   display: grid; gap: 0; padding: 10px; border-radius: 0; border: 3px solid var(--brown); text-align: center; font: inherit; cursor: pointer; color: var(--ink);
   background-color: var(--sand);
-  background-image: linear-gradient(90deg, rgba(246, 200, 119, 0.45) 50%, transparent 50%), linear-gradient(rgba(246, 200, 119, 0.45) 50%, transparent 50%);
+  background-image: linear-gradient(90deg, var(--check, rgba(246, 200, 119, 0.45)) 50%, transparent 50%), linear-gradient(var(--check, rgba(246, 200, 119, 0.45)) 50%, transparent 50%);
   background-size: 40px 40px; transition: transform 0.15s;
 }
 .set-card:nth-child(odd) { transform: rotate(-1deg); }

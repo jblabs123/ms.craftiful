@@ -49,7 +49,21 @@ export class ApiClient {
     }
     const res = await fetch(this.opts.baseUrl.replace(/\/$/, '') + path, { method, headers, body: payload });
     const text = await res.text();
-    const data = text ? JSON.parse(text) : null;
+    let data: any = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        // An HTML page instead of JSON: e.g. a hosting security checkpoint, a proxy error page,
+        // or a wrong API address. Show something readable instead of a JSON parse error.
+        throw new ApiError(
+          res.status,
+          res.status === 403 || res.status === 429
+            ? 'The server is blocking this request (security check). Please try again in a moment.'
+            : `The server sent an unexpected response (${res.status}). Please try again later.`,
+        );
+      }
+    }
     if (!res.ok) {
       if (res.status === 401 && owner) this.opts.onUnauthorized?.();
       throw new ApiError(res.status, data?.error ?? `Request failed (${res.status})`);

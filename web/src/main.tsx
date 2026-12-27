@@ -12,17 +12,20 @@ import { OwnerHome, OwnerOrderDetail, OwnerOrders } from './pages/owner/OwnerOrd
 import { OwnerMessages, OwnerNotifications } from './pages/owner/OwnerInbox';
 import { OwnerSettingsPage, OwnerShop } from './pages/owner/OwnerShop';
 import './styles.css';
+import { BuyerLayout } from './season/BuyerLayout';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <CartProvider>
         <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/create/:product" element={<Create />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/order-created/:tracking" element={<OrderCreated />} />
-          <Route path="/track/:tracking" element={<OrderStatus />} />
+          <Route element={<BuyerLayout />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/create/:product" element={<Create />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/order-created/:tracking" element={<OrderCreated />} />
+            <Route path="/track/:tracking" element={<OrderStatus />} />
+          </Route>
           <Route path="/owner" element={<OwnerShell />}>
             <Route index element={<OwnerHome />} />
             <Route path="shop" element={<OwnerShop />} />
