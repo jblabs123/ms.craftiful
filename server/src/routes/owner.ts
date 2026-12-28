@@ -8,12 +8,23 @@ import { publicUrl, removeFiles, signedUrl, storeFile, upload } from '../files.t
 import { createOwnerToken, requireOwner } from '../auth.ts';
 import { getOrderById, insertMessage, listMessages, toOwnerOrder } from '../orders.ts';
 import type { OrderRow } from '../orders.ts';
+import { loadPage, pageParam } from '../paging.ts';
 import { emitMessage, emitOrderUpdated } from '../realtime.ts';
 
 export const ownerRouter = Router();
 ownerRouter.use(requireOwner);
 
 const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+/** Keeps only characters that are safe inside a PostgREST or() filter. */
+const searchText = (v: unknown) => str(v, 100).replace(/[^\p{L}\p{N}@.\- ]/gu, '').trim();
+/** Midnight in the Philippines at the start of a YYYY-MM-DD day (plus `addDays`), or null if no date was given. */
+function manilaMidnight(v: unknown, addDays = 0): string | null {
+  const day = str(v, 10);
+  if (!day) return null;
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00+08:00`) : NaN;
+  if (Number.isNaN(at)) throw new HttpError(400, 'That date is not valid.');
+  return new Date(at + addDays * 86_400_000).toISOString();
+}
 const SCOPES: DesignScope[] = ['sticker', 'pin', 'both'];
 
 /** Start of today in the Philippines (UTC+8, no daylight saving). */
@@ -55,33 +66,45 @@ ownerRouter.get('/summary', async (_req, res) => {
 // ---------------------------------------------------------------------
 ownerRouter.get('/orders', async (req, res) => {
   const status = str(req.query.status, 30) as OrderStatus | '';
-  // Keep only characters that are safe inside a PostgREST or() filter.
-  const q = str(req.query.q, 100).replace(/[^\p{L}\p{N}@.\- ]/gu, '').trim();
+  const q = searchText(req.query.q);
+  const from = manilaMidnight(req.query.from);
+  const before = manilaMidnight(req.query.to, 1); // the end day is included
 
-  let query = db
-    .from('orders')
-    .select('id, tracking_number, customer_name, customer_email, customer_phone, status, payment_status, total, created_at, order_items(count)')
-    .order('created_at', { ascending: false })
-    .limit(200);
-  if (status) {
-    if (!ALL_STATUSES.includes(status)) throw new HttpError(400, 'Unknown status.');
-    query = query.eq('status', status);
-  }
-  if (q) {
+  if (status && !ALL_STATUSES.includes(status)) throw new HttpError(400, 'Unknown status.');
+
+  const build = () => {
+    let query = db
+      .from('orders')
+      .select(
+        'id, tracking_number, customer_name, customer_email, customer_phone, status, payment_status, total, created_at, order_items(count)',
+        { count: 'exact' },
+      )
+      .order('created_at', { ascending: false })
+      .order('id');
+    if (status) query = query.eq('status', status);
+    if (from) query = query.gte('created_at', from);
+    if (before) query = query.lt('created_at', before);
+    if (!q) return query;
     const phone = q.replace(/\D/g, '');
     const parts = [`tracking_number.ilike."*${q}*"`, `customer_name.ilike."*${q}*"`, `customer_email.ilike."*${q}*"`];
     if (phone.length >= 4) parts.push(`customer_phone.ilike."*${phone}*"`);
-    query = query.or(parts.join(','));
+    return query.or(parts.join(','));
+  };
+  type Row = NonNullable<Awaited<ReturnType<typeof build>>['data']>[number];
+  const toItem = ({ order_items, ...o }: Row) => ({
+    ...o,
+    total: Number(o.total),
+    item_count: (order_items as unknown as { count: number }[])[0]?.count ?? 0,
+  });
+
+  const page = pageParam(req.query.page);
+  if (page !== null) {
+    res.json(await loadPage(build, page, toItem));
+    return;
   }
-  const { data, error } = await query;
+  const { data, error } = await build().limit(200);
   if (error) throw dbError(error);
-  res.json(
-    (data ?? []).map(({ order_items, ...o }) => ({
-      ...o,
-      total: Number(o.total),
-      item_count: (order_items as unknown as { count: number }[])[0]?.count ?? 0,
-    })),
-  );
+  res.json((data ?? []).map(toItem));
 });
 
 ownerRouter.get('/orders/:id', async (req, res) => {
@@ -145,12 +168,24 @@ ownerRouter.post('/orders/:id/claimed', async (req, res) => {
 // ---------------------------------------------------------------------
 // Chat
 // ---------------------------------------------------------------------
-ownerRouter.get('/conversations', async (_req, res) => {
-  const { data, error } = await db
-    .from('conversation_summary')
-    .select('*')
-    .order('last_message_at', { ascending: false })
-    .limit(200);
+ownerRouter.get('/conversations', async (req, res) => {
+  const q = searchText(req.query.q);
+  const build = () => {
+    let query = db
+      .from('conversation_summary')
+      .select('*', { count: 'exact' })
+      .order('last_message_at', { ascending: false })
+      .order('order_id');
+    if (req.query.unread === '1') query = query.gt('unread_count', 0);
+    if (q) query = query.or(`tracking_number.ilike."*${q}*",customer_name.ilike."*${q}*"`);
+    return query;
+  };
+  const page = pageParam(req.query.page);
+  if (page !== null) {
+    res.json(await loadPage(build, page, (c) => c));
+    return;
+  }
+  const { data, error } = await build().limit(200);
   if (error) throw dbError(error);
   res.json(data ?? []);
 });
@@ -173,12 +208,21 @@ ownerRouter.post('/orders/:id/messages', upload.single('attachment'), async (req
 // ---------------------------------------------------------------------
 // Notifications
 // ---------------------------------------------------------------------
-ownerRouter.get('/notifications', async (_req, res) => {
-  const { data, error } = await db
-    .from('notifications')
-    .select('id, order_id, type, title, body, is_read, created_at')
-    .order('created_at', { ascending: false })
-    .limit(200);
+ownerRouter.get('/notifications', async (req, res) => {
+  const build = () => {
+    const query = db
+      .from('notifications')
+      .select('id, order_id, type, title, body, is_read, created_at', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .order('id');
+    return req.query.unread === '1' ? query.eq('is_read', false) : query;
+  };
+  const page = pageParam(req.query.page);
+  if (page !== null) {
+    res.json(await loadPage(build, page, (n) => n));
+    return;
+  }
+  const { data, error } = await build().limit(200);
   if (error) throw dbError(error);
   res.json(data ?? []);
 });

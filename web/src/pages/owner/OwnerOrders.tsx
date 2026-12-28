@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ALL_STATUSES, PAYMENT_LABELS, STATUS_LABELS, formatDateTime, formatPHP, formatPhone } from '@craftiful/shared';
-import type { Message, OrderStatus, OwnerOrder, OwnerOrderListItem } from '@craftiful/shared';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ALL_STATUSES, DATE_PRESETS, PAYMENT_LABELS, STATUS_LABELS, formatDateTime, formatPHP, formatPhone, manilaDay, presetRange,
+} from '@craftiful/shared';
+import type { DatePreset, Message, OrderStatus, OwnerOrder } from '@craftiful/shared';
 import { api, errorMessage } from '../../api';
 import { DesignThumb, ErrorText, Modal, Spinner, StatusBadge } from '../../components/common';
+import { Pagination, SearchForm, useFilters, usePaged } from '../../components/Pagination';
 import { StatusTracker } from '../../components/StatusTracker';
 import { Chat } from '../../components/Chat';
 import { useLive, useOwner } from './OwnerShell';
@@ -47,27 +50,15 @@ export function OwnerHome() {
 export function OwnerOrders() {
   const { summary } = useOwner();
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const status = (params.get('status') ?? '') as OrderStatus | '';
-  const [q, setQ] = useState(params.get('q') ?? '');
-  const [orders, setOrders] = useState<OwnerOrderListItem[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(() => {
-    api
-      .ownerOrders({ status, q: params.get('q') ?? '' })
-      .then(setOrders)
-      .catch((e) => setError(errorMessage(e)));
-  }, [status, params]);
-
-  useEffect(load, [load]);
+  const { get, setFilter } = useFilters();
+  const status = get('status') as OrderStatus | '';
+  const search = get('q');
+  const when = get('when') as DatePreset;
+  const { from, to } = presetRange(when, { from: get('from'), to: get('to') });
+  const { data, error, loading, load, goTo } = usePaged(
+    useCallback((page: number) => api.ownerOrders({ status, q: search, from, to, page }), [status, search, from, to]),
+  );
   useLive(['order:updated', 'notification:new'], load);
-
-  const setFilter = (next: Record<string, string>) => {
-    const p = new URLSearchParams(params);
-    Object.entries(next).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k)));
-    setParams(p);
-  };
 
   return (
     <>
@@ -78,27 +69,44 @@ export function OwnerOrders() {
         </button>
         {ALL_STATUSES.map((s) => (
           <button key={s} className={status === s ? 'active' : ''} onClick={() => setFilter({ status: s })}>
-            {STATUS_LABELS[s]} <span className="count">{summary?.counts[s] ?? 0}</span>
+            {STATUS_LABELS[s]}
+            {/* The counts are for all orders, so they would mislead next to a search or date. */}
+            {!search && !from && !to && <span className="count">{summary?.counts[s] ?? 0}</span>}
           </button>
         ))}
       </div>
-      <form
-        className="row search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setFilter({ q: q.trim() });
-        }}
-      >
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tracking number, name, email or phone" />
-        <button className="btn secondary">Search</button>
-      </form>
+      <SearchForm value={search} placeholder="Search tracking number, name, email or phone" onSearch={(q) => setFilter({ q })} />
+      <div className="row date-filter">
+        <label className="inline">
+          Placed
+          <select value={when} onChange={(e) => setFilter({ when: e.target.value, from: '', to: '' })}>
+            {DATE_PRESETS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {when === 'custom' && (
+          <>
+            <label className="inline">
+              From
+              <input type="date" value={from} max={to || manilaDay()} onChange={(e) => setFilter({ from: e.target.value })} />
+            </label>
+            <label className="inline">
+              To
+              <input type="date" value={to} min={from} max={manilaDay()} onChange={(e) => setFilter({ to: e.target.value })} />
+            </label>
+          </>
+        )}
+      </div>
       <ErrorText>{error}</ErrorText>
-      {!orders ? (
-        <Spinner />
-      ) : orders.length === 0 ? (
+      {!data ? (
+        !error && <Spinner />
+      ) : data.items.length === 0 ? (
         <p className="muted">No orders here.</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" aria-busy={loading}>
           <table className="orders-table">
             <thead>
               <tr>
@@ -111,7 +119,7 @@ export function OwnerOrders() {
               </tr>
             </thead>
             <tbody>
-              {orders.map((o) => (
+              {data.items.map((o) => (
                 <tr key={o.id} onClick={() => navigate(`/owner/orders/${o.id}`)} className="clickable">
                   <td className="mono">{o.tracking_number}</td>
                   <td>{o.customer_name}</td>
@@ -128,6 +136,7 @@ export function OwnerOrders() {
           </table>
         </div>
       )}
+      {data && <Pagination data={data} noun={data.total === 1 ? 'order' : 'orders'} onPage={goTo} />}
     </>
   );
 }

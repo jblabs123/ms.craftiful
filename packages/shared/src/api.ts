@@ -1,7 +1,7 @@
 import type {
   AccessResult, BuyerOrder, CartItemInput, Conversation, CreateOrderResult, Design,
   Message, Notification, OrderStatus, OwnerOrder, OwnerOrderListItem, OwnerSettings,
-  OwnerSummary, PinOption, Product, StickerSet, DesignScope,
+  OwnerSummary, Paged, PinOption, Product, StickerSet, DesignScope,
 } from './types';
 
 /** A file to upload: a browser Blob/File, or a React Native {uri, name, type} object. */
@@ -120,11 +120,13 @@ export class ApiClient {
   ownerSummary() {
     return this.request<OwnerSummary>('GET', '/api/owner/summary', undefined, true);
   }
-  ownerOrders(params: { status?: OrderStatus | ''; q?: string } = {}) {
-    const qs = new URLSearchParams();
+  ownerOrders(params: { status?: OrderStatus | ''; q?: string; from?: string; to?: string; page: number }) {
+    const qs = new URLSearchParams({ page: String(params.page) });
     if (params.status) qs.set('status', params.status);
     if (params.q) qs.set('q', params.q);
-    return this.request<OwnerOrderListItem[]>('GET', `/api/owner/orders?${qs}`, undefined, true);
+    if (params.from) qs.set('from', params.from);
+    if (params.to) qs.set('to', params.to);
+    return this.request<Paged<OwnerOrderListItem>>('GET', `/api/owner/orders?${qs}`, undefined, true);
   }
   ownerOrder(id: string) {
     return this.request<OwnerOrder>('GET', `/api/owner/orders/${id}`, undefined, true);
@@ -192,14 +194,17 @@ export class ApiClient {
     if (qr) appendFile(form, 'payment_qr', qr, 'payment-qr');
     return this.request<OwnerSettings & { token?: string }>('PUT', '/api/owner/settings', form, true);
   }
-  notifications() {
-    return this.request<Notification[]>('GET', '/api/owner/notifications', undefined, true);
+  notifications({ page, unread }: { page: number; unread?: boolean }) {
+    return this.request<Paged<Notification>>('GET', `/api/owner/notifications?page=${page}${unread ? '&unread=1' : ''}`, undefined, true);
   }
   markNotificationsRead(ids: string[] | 'all') {
     return this.request<{ ok: true }>('PATCH', '/api/owner/notifications', ids === 'all' ? { all: true } : { ids }, true);
   }
-  conversations() {
-    return this.request<Conversation[]>('GET', '/api/owner/conversations', undefined, true);
+  conversations({ page, unread, q }: { page: number; unread?: boolean; q?: string }) {
+    const qs = new URLSearchParams({ page: String(page) });
+    if (unread) qs.set('unread', '1');
+    if (q) qs.set('q', q);
+    return this.request<Paged<Conversation>>('GET', `/api/owner/conversations?${qs}`, undefined, true);
   }
   ownerMessages(orderId: string) {
     return this.request<Message[]>('GET', `/api/owner/orders/${orderId}/messages`, undefined, true);

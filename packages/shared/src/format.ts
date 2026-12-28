@@ -82,6 +82,37 @@ export function formatPhone(digits: string): string {
 
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+/** Order date filter. Dates are YYYY-MM-DD days in the Philippines, both included; empty means no limit. */
+export interface DateRange {
+  from: string;
+  to: string;
+}
+export type DatePreset = '' | 'today' | 'week' | 'month' | 'custom';
+
+export const DATE_PRESETS: [DatePreset, string][] = [
+  ['', 'Any date'],
+  ['today', 'Today'],
+  ['week', 'Last 7 days'],
+  ['month', 'This month'],
+  ['custom', 'Pick dates'],
+];
+
+/** The day in the Philippines (UTC+8, no daylight saving), `daysAgo` days before `now`. */
+export function manilaDay(daysAgo = 0, now = Date.now()): string {
+  return new Date(now + 8 * 3600_000 - daysAgo * 86_400_000).toISOString().slice(0, 10);
+}
+
+export function presetRange(preset: DatePreset, custom: DateRange, now = Date.now()): DateRange {
+  const today = manilaDay(0, now);
+  if (preset === 'today') return { from: today, to: today };
+  if (preset === 'week') return { from: manilaDay(6, now), to: today };
+  if (preset === 'month') return { from: `${today.slice(0, 8)}01`, to: today };
+  return preset === 'custom' ? custom : { from: '', to: '' };
+}
+
+/** Rows per page in the owner's orders, notifications and messages. */
+export const PAGE_SIZE = 20;
+
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const DESIGN_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
 export const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];

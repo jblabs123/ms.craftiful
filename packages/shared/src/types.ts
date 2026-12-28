@@ -148,6 +148,15 @@ export interface Conversation {
   unread_count: number;
 }
 
+/** One page of an owner list. */
+export interface Paged<T> {
+  items: T[];
+  /** Rows on all pages together. */
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export interface OwnerSummary {
   counts: Record<OrderStatus, number>;
   today_new_orders: number;

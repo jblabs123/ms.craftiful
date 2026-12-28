@@ -6,12 +6,14 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import {
-  ALL_STATUSES, PAYMENT_LABELS, STATUS_LABELS, formatDateTime, formatPHP, formatPhone,
+  ALL_STATUSES, PAYMENT_LABELS, STATUS_LABELS, formatDateTime, formatPHP, formatPhone, presetRange,
 } from '@craftiful/shared';
-import type { Message, OrderStatus, OwnerOrder, OwnerOrderListItem } from '@craftiful/shared';
+import type { DatePreset, DateRange, Message, OrderStatus, OwnerOrder } from '@craftiful/shared';
 import type { RootStackParams, TabParams } from '../App';
 import { api, errorMessage } from '../api';
 import { useLiveLoad, useOwner } from '../owner';
+import { Chips, DateFilter, SearchBox } from '../filters';
+import { PageFooter, usePaged } from '../paging';
 import { pickImage } from '../pick';
 import { Button, Card, ErrorText, Field, Loading, StatusBadge, Thumb, colors, s } from '../ui';
 
@@ -20,71 +22,57 @@ type OrdersProps = CompositeScreenProps<BottomTabScreenProps<TabParams, 'Orders'
 export function OrdersScreen({ navigation }: OrdersProps) {
   const { summary } = useOwner();
   const [status, setStatus] = useState<OrderStatus | ''>('');
-  const [q, setQ] = useState('');
   const [query, setQuery] = useState('');
-  const [orders, setOrders] = useState<OwnerOrderListItem[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const load = useCallback(() => {
-    api
-      .ownerOrders({ status, q: query })
-      .then((o) => {
-        setOrders(o);
-        setError(null);
-      })
-      .catch((e) => setError(errorMessage(e)))
-      .finally(() => setRefreshing(false));
-  }, [status, query]);
-  useLiveLoad(['order:updated', 'notification:new'], load);
-  useEffect(load, [load]);
+  const [when, setWhen] = useState<DatePreset>('');
+  const [custom, setCustom] = useState<DateRange>({ from: '', to: '' });
+  const { from, to } = presetRange(when, custom);
+  const { data, error, refreshing, refresh, setPage } = usePaged(
+    ['order:updated', 'notification:new'],
+    useCallback((page: number) => api.ownerOrders({ status, q: query, from, to, page }), [status, query, from, to]),
+  );
 
   return (
     <View style={s.screen}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ padding: 12, gap: 8 }} style={{ flexGrow: 0 }}>
-        {(['', ...ALL_STATUSES] as const).map((st) => {
-          const active = status === st;
-          return (
-            <Pressable
-              key={st || 'all'}
-              onPress={() => setStatus(st)}
-              style={{
-                paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5,
-                borderColor: active ? colors.ink : colors.line, backgroundColor: active ? colors.ink : '#fff',
-              }}
-            >
-              <Text style={{ color: active ? '#fff' : colors.ink, fontWeight: '600' }}>
-                {st ? `${STATUS_LABELS[st]} ${summary?.counts[st] ?? 0}` : 'All'}
-              </Text>
-            </Pressable>
-          );
+      <Chips
+        options={(['', ...ALL_STATUSES] as const).map((st) => {
+          // The counts are for all orders, so they would mislead next to a search or date.
+          const count = query || from || to ? '' : ` ${st ? summary?.counts[st] ?? 0 : ''}`;
+          return [st, st ? `${STATUS_LABELS[st]}${count}` : 'All'] as const;
         })}
-      </ScrollView>
-      <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
-        <TextInput
-          style={s.input}
-          value={q}
-          onChangeText={setQ}
-          onSubmitEditing={() => setQuery(q.trim())}
-          placeholder="Search tracking no., name, email or phone"
-          placeholderTextColor={colors.muted}
-          returnKeyType="search"
-          autoCapitalize="none"
-        />
-      </View>
+        value={status}
+        onChange={(st) => {
+          setStatus(st);
+          setPage(1);
+        }}
+      />
+      <SearchBox
+        placeholder="Search tracking no., name, email or phone"
+        onSearch={(q) => {
+          setQuery(q);
+          setPage(1);
+        }}
+      />
+      <DateFilter
+        preset={when}
+        custom={custom}
+        onChange={(preset, range) => {
+          setWhen(preset);
+          setCustom(range);
+          setPage(1);
+        }}
+      />
       <ErrorText>{error}</ErrorText>
-      {!orders ? (
-        <Loading />
+      {!data ? (
+        !error && <Loading />
       ) : (
         <FlatList
-          data={orders}
+          key={data.page} // start each page at the top
+          data={data.items}
           keyExtractor={(o) => o.id}
+          ListFooterComponent={<PageFooter data={data} noun={data.total === 1 ? 'order' : 'orders'} onPage={setPage} />}
           contentContainerStyle={{ padding: 12, gap: 8 }}
           refreshing={refreshing}
-          onRefresh={() => {
-            setRefreshing(true);
-            load();
-          }}
+          onRefresh={refresh}
           ListEmptyComponent={<Text style={[s.muted, { textAlign: 'center', marginTop: 24 }]}>No orders here.</Text>}
           renderItem={({ item: o }) => (
             <Pressable onPress={() => navigation.navigate('Order', { id: o.id })}>

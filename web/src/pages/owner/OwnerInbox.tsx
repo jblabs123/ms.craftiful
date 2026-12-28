@@ -1,21 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NOTIFICATION_LABELS, STATUS_LABELS, formatDateTime } from '@craftiful/shared';
-import type { Conversation, Notification } from '@craftiful/shared';
-import { api, errorMessage } from '../../api';
+import type { Notification } from '@craftiful/shared';
+import { api } from '../../api';
 import { ErrorText, Spinner } from '../../components/common';
+import { Pagination, SearchForm, UnreadFilter, useFilters, usePaged } from '../../components/Pagination';
 import { useLive, useOwner } from './OwnerShell';
 
 export function OwnerNotifications() {
   const navigate = useNavigate();
-  const { refreshSummary } = useOwner();
-  const [items, setItems] = useState<Notification[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(() => {
-    api.notifications().then(setItems).catch((e) => setError(errorMessage(e)));
-  }, []);
-  useEffect(load, [load]);
+  const { summary, refreshSummary } = useOwner();
+  const { get, setFilter } = useFilters();
+  const unread = get('unread') === '1';
+  const { data, error, loading, load, goTo } = usePaged(useCallback((page: number) => api.notifications({ page, unread }), [unread]));
   useLive(['notification:new'], load);
 
   const open = async (n: Notification) => {
@@ -37,18 +34,19 @@ export function OwnerNotifications() {
     <>
       <div className="row spread">
         <h1>Notifications</h1>
-        <button className="btn ghost small" onClick={markAll} disabled={!items?.some((n) => !n.is_read)}>
+        <button className="btn ghost small" onClick={markAll} disabled={!summary?.unread_notifications && !data?.items.some((n) => !n.is_read)}>
           Mark all as read
         </button>
       </div>
+      <UnreadFilter unread={unread} count={summary?.unread_notifications ?? 0} onChange={(u) => setFilter({ unread: u ? '1' : '' })} />
       <ErrorText>{error}</ErrorText>
-      {!items ? (
-        <Spinner />
-      ) : items.length === 0 ? (
-        <p className="muted">No notifications yet.</p>
+      {!data ? (
+        !error && <Spinner />
+      ) : data.items.length === 0 ? (
+        <p className="muted">{unread ? 'No unread notifications.' : 'No notifications yet.'}</p>
       ) : (
-        <ul className="list">
-          {items.map((n) => (
+        <ul className="list" aria-busy={loading}>
+          {data.items.map((n) => (
             <li key={n.id}>
               <button className={`list-item${n.is_read ? '' : ' unread'}`} onClick={() => open(n)}>
                 <span className={`tag ${n.type}`}>{NOTIFICATION_LABELS[n.type]}</span>
@@ -62,32 +60,41 @@ export function OwnerNotifications() {
           ))}
         </ul>
       )}
+      {data && <Pagination data={data} noun={data.total === 1 ? 'notification' : 'notifications'} onPage={goTo} />}
     </>
   );
 }
 
 export function OwnerMessages() {
   const navigate = useNavigate();
-  const [items, setItems] = useState<Conversation[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(() => {
-    api.conversations().then(setItems).catch((e) => setError(errorMessage(e)));
-  }, []);
-  useEffect(load, [load]);
+  const { summary } = useOwner();
+  const { get, setFilter } = useFilters();
+  const unread = get('unread') === '1';
+  const search = get('q');
+  const { data, error, loading, load, goTo } = usePaged(
+    useCallback((page: number) => api.conversations({ page, unread, q: search }), [unread, search]),
+  );
   useLive(['message:new'], load);
 
   return (
     <>
       <h1>Messages</h1>
+      <UnreadFilter unread={unread} count={summary?.unread_messages ?? 0} onChange={(u) => setFilter({ unread: u ? '1' : '' })} />
+      <SearchForm value={search} placeholder="Search buyer name or tracking number" onSearch={(q) => setFilter({ q })} />
       <ErrorText>{error}</ErrorText>
-      {!items ? (
-        <Spinner />
-      ) : items.length === 0 ? (
-        <p className="muted">No conversations yet. Buyers can message you from their order page.</p>
+      {!data ? (
+        !error && <Spinner />
+      ) : data.items.length === 0 ? (
+        <p className="muted">
+          {search
+            ? `No ${unread ? 'unread ' : ''}conversations match “${search}”.`
+            : unread
+              ? 'No unread messages.'
+              : 'No conversations yet. Buyers can message you from their order page.'}
+        </p>
       ) : (
-        <ul className="list">
-          {items.map((c) => (
+        <ul className="list" aria-busy={loading}>
+          {data.items.map((c) => (
             <li key={c.order_id}>
               <button className={`list-item${c.unread_count ? ' unread' : ''}`} onClick={() => navigate(`/owner/orders/${c.order_id}`)}>
                 <span className="list-main">
@@ -109,6 +116,7 @@ export function OwnerMessages() {
           ))}
         </ul>
       )}
+      {data && <Pagination data={data} noun={data.total === 1 ? 'conversation' : 'conversations'} onPage={goTo} />}
     </>
   );
 }
