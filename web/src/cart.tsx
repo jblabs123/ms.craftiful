@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Product } from '@craftiful/shared';
 
 export type CartDesign =
-  | { kind: 'upload'; file: Blob; name: string; type: string }
+  | { kind: 'upload'; file: Blob; name: string; type: string; /** Set when this is a catalog design the buyer adjusted. */ catalogTitle?: string }
   | { kind: 'catalog'; id: string; title: string; image_url: string };
 
 export interface CartItem {

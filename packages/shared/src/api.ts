@@ -58,7 +58,9 @@ export class ApiClient {
         // or a wrong API address. Show something readable instead of a JSON parse error.
         throw new ApiError(
           res.status,
-          res.status === 403 || res.status === 429
+          res.status === 413
+            ? 'Your design files are too big to send together. Please split them into smaller orders.'
+            : res.status === 403 || res.status === 429
             ? 'The server is blocking this request (security check). Please try again in a moment.'
             : `The server sent an unexpected response (${res.status}). Please try again later.`,
         );

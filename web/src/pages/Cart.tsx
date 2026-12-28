@@ -89,7 +89,7 @@ function CartRow({ item, sets }: { item: CartItem; sets: StickerSet[] }) {
 
   return (
     <div className="card cart-row">
-      <DesignThumb url={url} isPdf={item.design.kind === 'upload' && item.design.type === 'application/pdf'} alt="Design" size={88} />
+      <DesignThumb url={url} isPdf={item.design.kind === 'upload' && item.design.type === 'application/pdf'} alt="Design" size={88} round={item.product === 'pin'} />
       <div className="cart-row-body">
         <strong>
           {item.product === 'sticker' ? 'Stickers' : 'Pins'} ·{' '}
@@ -174,7 +174,9 @@ function ContactForm({ onBack, onDone }: { onBack: () => void; onDone: (tracking
       };
       if (item.design.kind === 'upload') {
         uploads.push(new File([item.design.file], item.design.name, { type: item.design.type }));
-        return { ...base, upload_index: uploads.length - 1 };
+        // Tell the owner which catalog design this came from; the picture alone does not say.
+        const from = item.design.catalogTitle ? `[Catalog design "${item.design.catalogTitle}", adjusted by buyer] ` : '';
+        return { ...base, note: (from + item.note).trim().slice(0, 500) || null, upload_index: uploads.length - 1 };
       }
       return { ...base, design_id: item.design.id };
     });

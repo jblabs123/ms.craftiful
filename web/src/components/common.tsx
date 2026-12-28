@@ -126,7 +126,7 @@ export function ErrorText({ children }: { children: ReactNode }) {
 }
 
 /** Shows an image, or a PDF tile for PDF files/links. */
-export function DesignThumb({ url, isPdf, alt, size = 72 }: { url: string | null; isPdf?: boolean; alt: string; size?: number }) {
+export function DesignThumb({ url, isPdf, alt, size = 72, round }: { url: string | null; isPdf?: boolean; alt: string; size?: number; round?: boolean }) {
   const pdf = isPdf ?? (url ? /\.pdf($|\?)/i.test(url) : false);
   if (!url) return <div className="thumb thumb-empty" style={{ width: size, height: size }} />;
   if (pdf) {
@@ -136,7 +136,7 @@ export function DesignThumb({ url, isPdf, alt, size = 72 }: { url: string | null
       </a>
     );
   }
-  return <img className="thumb" src={url} alt={alt} style={{ width: size, height: size }} />;
+  return <img className={`thumb${round ? ' thumb-round' : ''}`} src={url} alt={alt} style={{ width: size, height: size }} />;
 }
 
 export function validateFile(file: File, imagesOnly = false): string | null {

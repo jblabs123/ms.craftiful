@@ -89,7 +89,7 @@ export function OrderStatus() {
             <ul className="item-list">
               {order.items.map((it) => (
                 <li key={it.id}>
-                  <DesignThumb url={it.design_url} alt={it.design_title ?? 'Your design'} size={56} />
+                  <DesignThumb url={it.design_url} alt={it.design_title ?? 'Your design'} size={56} round={it.product === 'pin'} />
                   <div>
                     <strong>{it.product === 'sticker' ? 'Stickers' : 'Pins'}</strong> · {it.option_label}
                     <br />
