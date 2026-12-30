@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { SeasonContext } from './context';
 import { startEffect } from './effects';
 import { previewSeason, seasonFor, themeOf } from './themes';
 import './season.css';
@@ -54,9 +55,9 @@ export function BuyerLayout() {
   }, [season]);
 
   return (
-    <>
+    <SeasonContext.Provider value={season}>
       <canvas ref={canvas} className="season-canvas" aria-hidden="true" />
       <Outlet />
-    </>
+    </SeasonContext.Provider>
   );
 }

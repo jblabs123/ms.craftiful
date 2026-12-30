@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Page } from '../components/common';
+import { Girl } from '../components/Girl';
 
 export function OrderCreated() {
   const { tracking = '' } = useParams();
@@ -14,6 +15,7 @@ export function OrderCreated() {
 
   return (
     <Page>
+      <Girl pose="laugh" says="Thank you! Please save your tracking number." />
       <div className="card center created">
         <h1>Order placed!</h1>
         <p>Your tracking number is</p>

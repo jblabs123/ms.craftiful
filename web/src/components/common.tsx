@@ -30,7 +30,7 @@ export function SiteHeader() {
       <header className={`site-header${open ? ' open' : ''}`}>
         <Link to="/" className="brand" onClick={close}>
           <img src="/logo.png" alt="" width={44} height={44} />
-          ms. Craftiful
+          Ms. Craftiful
         </Link>
         <nav>
           <Link to="/create/sticker" onClick={close}>
@@ -73,7 +73,7 @@ export function SiteFooter() {
   return (
     <footer className="foot">
       <span>
-        <b>ms. Craftiful</b> · Miss Craftiful creates crafts! Arts &amp; Crafts Store
+        <b>Ms. Craftiful</b> · Miss Craftiful creates crafts! Arts &amp; Crafts Store
       </span>
       <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
     </footer>

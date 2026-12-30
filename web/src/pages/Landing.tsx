@@ -5,6 +5,7 @@ import type { PinOption, StickerSet } from '@craftiful/shared';
 import { api } from '../api';
 import { CONTACT_EMAIL, FACEBOOK_URL } from '../brand';
 import { Edge, SiteFooter, SiteHeader, TrackOrderModal } from '../components/common';
+import { Girl } from '../components/Girl';
 
 const FEATURES: [string, string][] = [
   ['Any design', 'Your art, a photo, a logo or a doodle. Upload it, or pick one from our designs.'],
@@ -19,34 +20,30 @@ const STEPS: [string, string][] = [
   ['Pay & track', 'Once approved, pay via QR, then follow your order until it’s ready to claim.'],
 ];
 
-const SCALLOPS = 14;
-
-function PinArt() {
+/** Pink cloud label with stitching, above each price group. */
+function PriceLabel({ children }: { children: string }) {
+  const cloud = `M38 12${'q23.5 -14 47 0'.repeat(5)}C318 12 318 74 273 74${'q-23.5 14 -47 0'.repeat(5)}C-7 74 -7 12 38 12Z`;
+  const rays = 'M30 8 14 -8M26 22H2M30 36 14 52';
   return (
-    <div className="art" aria-hidden="true">
-      <svg className="scallop" viewBox="0 0 220 220">
-        <g fill="var(--pink)">
-          {Array.from({ length: SCALLOPS }, (_, i) => (
-            <circle
-              key={i}
-              r="24"
-              cx={110 + 82 * Math.cos((2 * Math.PI * i) / SCALLOPS)}
-              cy={110 + 82 * Math.sin((2 * Math.PI * i) / SCALLOPS)}
-            />
-          ))}
-          <circle cx="110" cy="110" r="86" />
+    <h2 className="price-label">
+      <svg viewBox="-50 0 411 86" aria-hidden="true">
+        <path d={cloud} fill="var(--blush)" stroke="var(--pink)" strokeOpacity="0.45" strokeWidth="4" />
+        <path
+          d={cloud}
+          transform="translate(155.5 43) scale(0.95 0.86) translate(-155.5 -43)"
+          fill="none"
+          stroke="var(--pink)"
+          strokeOpacity="0.7"
+          strokeWidth="1.5"
+          strokeDasharray="7 5"
+        />
+        <g stroke="var(--purple)" strokeWidth="6" strokeLinecap="round">
+          <path d={rays} transform="translate(-42 25) scale(0.9 0.8)" />
+          <path d={rays} transform="translate(353 25) scale(-0.9 0.8)" />
         </g>
       </svg>
-      <div className="pin">
-        <span>PUT YOUR</span>
-        <b>OWN DESIGN</b>
-        <span>HERE!</span>
-      </div>
-      <div className="size">37 mm / 1.46 inch</div>
-      <i className="spark s1">✦</i>
-      <i className="spark s2">✦</i>
-      <i className="spark s3">✦</i>
-    </div>
+      <span>{children}</span>
+    </h2>
   );
 }
 
@@ -77,18 +74,18 @@ export function Landing() {
               <Link to="/create/pin" className="btn">
                 Pins
               </Link>
-              <button className="btn ghost" onClick={() => setTracking(true)}>
+              <button className="btn track" onClick={() => setTracking(true)}>
                 Track order
               </button>
             </div>
           </div>
-          <PinArt />
+          <Girl pose="wave" greets says="Hi! Welcome to Ms. Craftiful!" />
         </section>
         <Edge color="var(--pink)" />
 
-        <section className="section">
+        <section className="section girl-right">
           <div className="section__inner">
-            <h2>Small pin, your whole idea</h2>
+            <h2>Your vision, Our creation!</h2>
             <ul className="feats">
               {FEATURES.map(([title, text]) => (
                 <li key={title}>
@@ -98,9 +95,10 @@ export function Landing() {
               ))}
             </ul>
           </div>
+          <Girl pose="wink" says="Your idea, made by hand!" />
         </section>
 
-        <section className="section tint" id="order">
+        <section className="section tint girl-left" id="order">
           <div className="section__inner">
             <h2>How to order</h2>
             <ol className="how">
@@ -112,54 +110,65 @@ export function Landing() {
               ))}
             </ol>
           </div>
+          <Girl pose="teach" says="It’s easy, just 4 steps!" />
         </section>
         <Edge color="var(--blush)" />
 
         {(sets.length > 0 || pin) && (
-          <section className="section" id="prices">
+          <section className="section girl-corner" id="prices">
             <div className="section__inner">
-              <h2>Price list</h2>
-              <p className="sub">One design per sticker set. Want another design? Just add another set to your cart.</p>
-              <div className="price-grid">
-                {sets.map((s) => (
-                  <Link key={s.id} to="/create/sticker" className="craft-card">
-                    <div className="craft-card__box">
-                      <p className="craft-card__title">Set {s.code}</p>
-                      <div className="craft-card__body">
-                        <strong>{s.size_label}</strong>
-                        <span>{s.pieces} pcs</span>
-                        <small>{s.common_use}</small>
+              {sets.length > 0 && (
+                <>
+                  <PriceLabel>Stickers</PriceLabel>
+                  <p className="sub center">One design per sticker set. Want another design? Just add another set to your cart.</p>
+                  <div className="price-cards">
+                    {sets.map((s) => (
+                      <Link key={s.id} to="/create/sticker" className="craft-card">
+                        <div className="craft-card__box">
+                          <p className="craft-card__title">Set {s.code}</p>
+                          <div className="craft-card__body">
+                            <strong>{s.size_label}</strong>
+                            <span>{s.pieces} pcs</span>
+                            <small>{s.common_use}</small>
+                          </div>
+                        </div>
+                        <div className="craft-card__foot">
+                          <span>{formatPHP(s.price)}</span>
+                          <span className="buy">Order</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
+              {pin && (
+                <>
+                  <PriceLabel>Pin badge</PriceLabel>
+                  <div className="price-cards">
+                    <Link to="/create/pin" className="craft-card">
+                      <div className="craft-card__box">
+                        <p className="craft-card__title">{pin.name}</p>
+                        <div className="craft-card__body">
+                          <span className="mini" />
+                          <strong>{pin.size_label}</strong>
+                        </div>
                       </div>
-                    </div>
-                    <div className="craft-card__foot">
-                      <span>{formatPHP(s.price)}</span>
-                      <span className="buy">Order</span>
-                    </div>
-                  </Link>
-                ))}
-                {pin && (
-                  <Link to="/create/pin" className="craft-card">
-                    <div className="craft-card__box">
-                      <p className="craft-card__title">{pin.name}</p>
-                      <div className="craft-card__body">
-                        <span className="mini" />
-                        <strong>{pin.size_label}</strong>
+                      <div className="craft-card__foot">
+                        <span>{formatPHP(pin.price)} each</span>
+                        <span className="buy">Order</span>
                       </div>
-                    </div>
-                    <div className="craft-card__foot">
-                      <span>{formatPHP(pin.price)} each</span>
-                      <span className="buy">Order</span>
-                    </div>
-                  </Link>
-                )}
-              </div>
+                    </Link>
+                  </div>
+                </>
+              )}
             </div>
+            <Girl pose="laugh" says="Pick your favorite!" />
           </section>
         )}
 
         <Edge color="var(--page-edge, var(--cream))" bg="var(--orange)" />
         <section className="cta">
-          <h2>Got a design in mind? Let’s pin it.</h2>
+          <h2>Got a design in mind? Let’s make it.</h2>
           <p>Order right here, or PM us directly. Thank you for choosing Ms. Craftiful!</p>
           <div className="actions">
             <Link to="/create/pin" className="btn">
