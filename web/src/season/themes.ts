@@ -178,13 +178,13 @@ const THEMES: Record<SeasonId, () => SeasonTheme> = {
   birthday: () => {
     const colors = ['#e9569c', '#f9c43f', '#4aa6d8', '#8a6fd1', '#6cc08b'];
     return {
-      toolbar: '#f9b8d0',
+      toolbar: '#a9dcb4',
       page:
         `${m.bunting(colors)}, ` +
         `${m.tile(240, 240, [
           [m.dot('#fff'), 30, 40, 9], [m.dot('#fff'), 150, 100, 9], [m.dot('#fff'), 90, 190, 9], [m.star('#fff'), 100, 60, 20, 10], [m.heart('#fff'), 200, 30, 20, -8],
           [m.star('#fff'), 210, 170, 18, -12], [m.heart('#fff'), 40, 140, 20, 12], [m.dot('#fff'), 160, 220, 7],
-        ], '', 0.65)}, linear-gradient(#ffe3ee, #ffd0e0)`,
+        ], '', 0.65)}, linear-gradient(#dcf3dc, #bfe6c6)`,
       effect: {
         kind: 'fall',
         icons: [...colors.flatMap((c) => [m.streamer(c), m.star(c)]), m.balloon(colors[0]), m.balloon(colors[2]), m.balloon(colors[3]), m.cupcake()].map(m.iconUri),

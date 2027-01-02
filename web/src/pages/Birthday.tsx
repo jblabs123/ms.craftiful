@@ -1,20 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Girl } from '../components/Girl';
-import { isIviesBirthday, playBirthdaySong } from '../season/birthday';
+import { playBirthdaySong } from '../season/birthday';
 import { startEffect } from '../season/effects';
 import { BIRTHDAY } from '../season/outfits';
 
 /** How long the candles stay out and the fireworks go on, in ms. */
 const PARTY = 10_000;
 
-/** A surprise for Ivie, the owner. Opens by typing "ivie" in the Track order box, only on her birthday. */
+/** A surprise for Ivie, the owner. Opens by typing "ivie" in the Track order box. */
 export function Birthday() {
-  const [open] = useState(() => isIviesBirthday());
-  return open ? <Party /> : <Navigate to="/" replace />;
-}
-
-function Party() {
   const [blown, setBlown] = useState(false);
   const [playing, setPlaying] = useState(false);
   const sky = useRef<HTMLCanvasElement>(null);

@@ -1,10 +1,3 @@
-/** Ivie's birthday, month-day. */
-const BIRTHDAY_DATE = '01-02';
-
-/** True all day on her birthday in the Philippines. Always true on the local dev site, so the page can be previewed. */
-export const isIviesBirthday = (date = new Date()) =>
-  import.meta.env.DEV || new Intl.DateTimeFormat('en-CA', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Manila' }).format(date) === BIRTHDAY_DATE;
-
 /** [note, beats]. Notes count half steps from middle C. */
 const MELODY: [number, number][] = [
   [7, 0.75], [7, 0.25], [9, 1], [7, 1], [12, 1], [11, 2],

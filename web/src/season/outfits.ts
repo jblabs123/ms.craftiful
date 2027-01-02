@@ -146,8 +146,8 @@ const HAND =
 
 /** The cake, her sleeves and her hands. It continues below the picture, where the `cake` pose makes room for it. */
 const holdingCake = () => {
-  const [pink, edge] = ['#e96a8d', '#6b2a33'];
-  const heartsOn = (list: [number, number, boolean][]) => list.map(([x, y, dark]) => put(m.heart(dark ? '#b32347' : '#fff'), x, y, 2.6)).join('');
+  const [green, edge] = ['#4fae78', '#1f5236'];
+  const heartsOn = (list: [number, number, boolean][]) => list.map(([x, y, gold]) => put(m.heart(gold ? '#f9d56b' : '#fff'), x, y, 2.6)).join('');
   const drips = (left: number, right: number, y: number, n: number) => {
     const w = (right - left) / n;
     return `M${left} ${y}V${y + 3}` + Array.from({ length: n }, (_, i) => `q${w / 2} ${i % 2 ? 3.4 : 5.6} ${w} 0`).join('') + `V${y}Z`;
@@ -158,7 +158,7 @@ const holdingCake = () => {
     `<path class="smoke" d="M${x} 85C${x - 2} 82 ${x + 2} 80 ${x} 77C${x - 1.5} 75 ${x + 1} 73.500 ${x} 72" fill="none" stroke="#a99aa8" stroke-width=".9" stroke-linecap="round"/>`;
   return (
     // Her body below the picture
-    `<path d="M28.300 97H78.700V135H28.300Z" fill="${pink}"/>` +
+    `<path d="M28.300 97H78.700V135H28.300Z" fill="${green}"/>` +
     // The cake
     `<ellipse cx="53" cy="125.500" rx="27" ry="3.600" fill="#fff" stroke="#d9a0b0" stroke-width=".7"/>` +
     shape('M34 109V123Q53 127.500 72 123V109Z', '#ffd9e5', '#c9708c') + shape(drips(34, 72, 108.500, 7), '#fff', '#e0a3b5') +
@@ -171,7 +171,7 @@ const holdingCake = () => {
     // Her arms, with her hands on the plate
     both(
       53,
-      shape('M27.500 97C20 99 14.500 108 14 118C13.700 127 18 132 24 132C28 132 31 130 33 127L28.500 118.500C29.500 112 29.500 105 30 98Z', pink, edge) +
+      shape('M27.500 97C20 99 14.500 108 14 118C13.700 127 18 132 24 132C28 132 31 130 33 127L28.500 118.500C29.500 112 29.500 105 30 98Z', green, edge) +
       heartsOn([[22, 107, false], [18.500, 117, true], [25.500, 115, true], [22.500, 125, false]]) +
       HAND,
     )
@@ -191,7 +191,7 @@ const crown = () =>
 const confetti = [m.heart('#e9569c', '#fff'), m.balloon('#8a6fd1'), m.star('#f9c43f'), m.balloon('#e9569c'), m.cupcake(), m.star('#4aa6d8')];
 
 export const BIRTHDAY = {
-  cake: { picture: '/ivie-valentines.webp', tall: 10, confetti, headwear: `<g transform="translate(0 -12)">${crown()}</g>`, front: holdingCake() },
+  cake: { picture: '/ivie-easter.webp', tall: 10, confetti, headwear: `<g transform="translate(0 -12)">${crown()}</g>`, front: holdingCake() },
   cheer: { picture: '/ivie-mothers-day.webp', tall: 6, confetti, headwear: partyHat('#f9cf57', '#8a5a12', '#e9569c', '#8a6fd1', m.burst('#e9569c', '#f9cf57')) },
   gift: { picture: '/ivie-pride.webp', tall: 6, confetti, headwear: partyHat('#7cc9e6', '#2f6f8c', '#fff', '#e9569c', m.burst('#4aa6d8', '#e9569c')), front: giftBox() },
   balloons: {

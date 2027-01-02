@@ -413,7 +413,7 @@ input[type='range'] { padding: 0; border: 0; background: none; accent-color: var
 /* On phones each row stands on its own shelf. */
 .birthday__girls .girl::after { content: ''; position: absolute; top: 100%; left: 50%; width: 52vw; height: 5px; background: #fff; transform: translateX(-50%); }
 .birthday__girls .girl:nth-child(3)::after { width: 100vw; }
-.birthday__floor { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1rem; padding: 0.7rem; border-top: 5px solid #fff; background: repeating-linear-gradient(90deg, #f58fb1 0 26px, #f9b8d0 26px 52px); }
+.birthday__floor { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1rem; padding: 0.7rem; border-top: 5px solid #fff; background: repeating-linear-gradient(90deg, #7cc492 0 26px, #a9dcb4 26px 52px); }
 @media (min-width: 861px) {
   .birthday__girls { grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; width: min(1700px, 100%); margin-inline: auto; }
   .birthday__girls .girl { width: 108%; margin-top: 7rem; }
