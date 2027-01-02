@@ -67,7 +67,7 @@ function falling(makeDrop: () => Omit<Drop, 'x' | 'y' | 'phase'>, areaPerDrop: n
 interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; color: string; width: number }
 interface Rocket { x: number; y: number; vy: number; top: number; color: string }
 
-function fireworks(colors: string[]): Animation {
+function fireworks(colors: string[], pace = 1): Animation {
   let w = 0;
   let h = 0;
   let next = 0;
@@ -95,7 +95,7 @@ function fireworks(colors: string[]): Animation {
     frame(ctx, dt) {
       next -= dt;
       if (next <= 0) {
-        next = rand(0.6, 1.5) * (w < 700 ? 1.4 : 1);
+        next = pace * rand(0.6, 1.5) * (w < 700 ? 1.4 : 1);
         rockets.push({ x: rand(w * 0.06, w * 0.94), y: h + 10, vy: -h * rand(0.75, 0.95), top: h * rand(0.12, 0.55), color: pick(colors) });
       }
       ctx.lineCap = 'round';
@@ -137,7 +137,7 @@ function fireworks(colors: string[]): Animation {
 }
 
 function createAnimation(effect: Effect): Animation {
-  if (effect.kind === 'fireworks') return fireworks(effect.colors);
+  if (effect.kind === 'fireworks') return fireworks(effect.colors, effect.pace);
   const icons = loadIcons(effect.icons);
   if (effect.kind === 'snow') {
     return falling(

@@ -1,12 +1,12 @@
 import * as m from './motifs';
 
-export type SeasonId = 'original' | 'new-year' | 'valentines' | 'easter' | 'mothers-day' | 'pride' | 'halloween' | 'christmas';
+export type SeasonId = 'original' | 'new-year' | 'valentines' | 'easter' | 'mothers-day' | 'pride' | 'halloween' | 'christmas' | 'birthday';
 
 /** What moves behind the page: falling icons, snow, or fireworks. */
 export type Effect =
   | { kind: 'fall'; icons: string[]; size: [number, number]; opacity: number }
   | { kind: 'snow'; icons: string[] }
-  | { kind: 'fireworks'; colors: string[] };
+  | { kind: 'fireworks'; colors: string[]; /** Time between rockets; below 1 is faster. */ pace?: number };
 
 export interface SeasonTheme {
   effect: Effect;
@@ -34,6 +34,7 @@ export function previewSeason(search: string): SeasonId | null {
   return CALENDAR[Number(new URLSearchParams(search).get('season')) - 1] ?? null;
 }
 
+/** `birthday` is not in the calendar: only the birthday page asks for it. */
 const THEMES: Record<SeasonId, () => SeasonTheme> = {
   original: () => ({
     toolbar: '#F4A94E',
@@ -171,6 +172,25 @@ const THEMES: Record<SeasonId, () => SeasonTheme> = {
       page: `${m.tile(370, 420, items)}, #1c3a26`,
       hero: `${m.tile(370, 420, items)}, #1c3a26`,
       effect: { kind: 'snow', icons: [m.iconUri(m.snowflake('#8fb4cd', 12) + m.snowflake('#f4fafd', 6))] },
+    };
+  },
+
+  birthday: () => {
+    const colors = ['#e9569c', '#f9c43f', '#4aa6d8', '#8a6fd1', '#6cc08b'];
+    return {
+      toolbar: '#f9b8d0',
+      page:
+        `${m.bunting(colors)}, ` +
+        `${m.tile(240, 240, [
+          [m.dot('#fff'), 30, 40, 9], [m.dot('#fff'), 150, 100, 9], [m.dot('#fff'), 90, 190, 9], [m.star('#fff'), 100, 60, 20, 10], [m.heart('#fff'), 200, 30, 20, -8],
+          [m.star('#fff'), 210, 170, 18, -12], [m.heart('#fff'), 40, 140, 20, 12], [m.dot('#fff'), 160, 220, 7],
+        ], '', 0.65)}, linear-gradient(#ffe3ee, #ffd0e0)`,
+      effect: {
+        kind: 'fall',
+        icons: [...colors.flatMap((c) => [m.streamer(c), m.star(c)]), m.balloon(colors[0]), m.balloon(colors[2]), m.balloon(colors[3]), m.cupcake()].map(m.iconUri),
+        size: [20, 44],
+        opacity: 0.9,
+      },
     };
   },
 };

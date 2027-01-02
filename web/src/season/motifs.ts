@@ -148,6 +148,27 @@ export const poinsettia = () =>
   `<g transform="rotate(30)scale(.68)">${around(6, () => '<path d="M0 0C-17 -16 -13 -34 0 -47C13 -34 17 -16 0 0Z" fill="#d3434a"/>')}</g>` +
   '<circle r="7" fill="#e3b565"/><circle cx="-6" cy="-5" r="3" fill="#8aa35b"/><circle cx="6" cy="5" r="3" fill="#8aa35b"/>';
 
+/* ---------- Birthday ---------- */
+export const balloon = (color: string) =>
+  `<path d="M0 30L-6 41H6Z" fill="${color}"/><path d="M0 -45C22 -45 32 -28 32 -10C32 12 14 32 0 32C-14 32 -32 12 -32 -10C-32 -28 -22 -45 0 -45Z" fill="${color}"/>` +
+  '<path d="M0 -45C22 -45 32 -28 32 -10C32 12 14 32 0 32C22 10 22 -28 0 -45Z" fill="#000" opacity=".07"/>' +
+  stroke('M-20 -12C-20 -24 -14 -32 -7 -34', '#fff', 5, 'opacity=".7"');
+export const cupcake = () =>
+  '<path d="M-26 6H26L18 44H-18Z" fill="#8a6fd1"/>' + stroke('M-13 10L-9 41M0 10V41M13 10L9 41', '#b7a3e6', 4) +
+  '<path d="M-32 8C-38 -6 -26 -14 -20 -14C-20 -28 -6 -34 0 -34C6 -34 20 -28 20 -14C26 -14 38 -6 32 8C20 14 -20 14 -32 8Z" fill="#f9a8c4"/>' +
+  stroke('M-22 -4C-8 2 8 2 20 -12', '#fff', 4, 'opacity=".7"') + '<circle cy="-36" r="8" fill="#e0405a"/>';
+/** A string of little flags along the top edge. */
+export const bunting = (colors: string[]) => {
+  const w = 60 * colors.length;
+  const at = (x: number) => 8 + 30 * (1 - ((2 * x) / w - 1) ** 2);
+  const flags = colors.map((color, i) => {
+    const [a, b] = [60 * i + 7, 60 * i + 53];
+    return `<path d="M${a} ${at(a)}L${b} ${at(b)}L${(a + b) / 2} ${(at(a) + at(b)) / 2 + 46}Z" fill="${color}"/>`;
+  });
+  const string = Array.from({ length: 25 }, (_, i) => `${(w * i) / 24} ${at((w * i) / 24)}`).join('L');
+  return `${cssUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="90">${stroke(`M${string}`, '#a06a7c', 3)}${flags.join('')}</svg>`)} 50% 0 / ${w}px 90px repeat-x`;
+};
+
 /* ---------- Building blocks ---------- */
 const uri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 const cssUrl = (svg: string) => `url("${uri(svg)}")`;

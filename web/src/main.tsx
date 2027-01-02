@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CartProvider } from './cart';
 import { Landing } from './pages/Landing';
+import { Birthday } from './pages/Birthday';
 import { Create } from './pages/Create';
 import { Cart } from './pages/Cart';
 import { OrderCreated } from './pages/OrderCreated';
@@ -25,6 +26,9 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/cart" element={<Cart />} />
             <Route path="/order-created/:tracking" element={<OrderCreated />} />
             <Route path="/track/:tracking" element={<OrderStatus />} />
+          </Route>
+          <Route element={<BuyerLayout always="birthday" />}>
+            <Route path="/happy-birthday" element={<Birthday />} />
           </Route>
           <Route path="/owner" element={<OwnerShell />}>
             <Route index element={<OwnerHome />} />

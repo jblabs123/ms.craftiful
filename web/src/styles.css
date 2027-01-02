@@ -156,7 +156,7 @@ label.inline input[type='number'] { width: 90px; }
   .hero .actions, .lead { margin-inline: auto; justify-content: center; }
 }
 /* The Ivie character stands on the bottom edge of her section, so she cancels its bottom padding. */
-.girl { position: relative; z-index: 1; width: min(250px, 70vw); aspect-ratio: 1; margin: calc(5rem + var(--tall)) auto calc(-1 * var(--pad-y)); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.girl { position: relative; z-index: 1; width: min(250px, 70vw); aspect-ratio: 1 / calc(1 + var(--below, 0)); margin: calc(5rem + var(--tall)) auto calc(-1 * var(--pad-y)); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 /* Hidden below the edge until she is scrolled into view. The clip hides only what is below the edge. */
 .girl__rise { height: 100%; clip-path: inset(-20% -20% 0); }
 .girl__hop { height: 100%; transform-origin: 50% 100%; transform: translateY(105%); transition: transform 0.8s cubic-bezier(0.3, 1.3, 0.5, 1); animation-duration: 0.6s; }
@@ -178,10 +178,11 @@ label.inline input[type='number'] { width: 90px; }
 /* A squash and stretch, so her flat base never leaves the edge. */
 @keyframes hop-a { 25% { transform: scale(1.05, 0.9); } 55% { transform: scale(0.97, 1.07); } 80% { transform: scale(1.01, 0.98); } }
 @keyframes hop-b { 25% { transform: scale(1.05, 0.9); } 55% { transform: scale(0.97, 1.07); } 80% { transform: scale(1.01, 0.98); } }
-.girl__sway { height: 100%; transform-origin: 50% 100%; animation: sway 3.6s ease-in-out infinite; }
+.girl__sway { position: relative; aspect-ratio: 1; transform-origin: 50% calc(100% * (1 + var(--below, 0))); animation: sway 3.6s ease-in-out infinite; }
 .girl i { position: absolute; inset: 0; background: var(--picture) var(--frame) 0 / 400% 100%; }
 /* Hair behind her thumb, which the picture does not have. It only shows while the hand is turned. */
 .girl .girl__hair { background: #1d1613; clip-path: polygon(28.2% 74.5%, 28.5% 72.3%, 29.6% 70.9%, 31% 70.5%, 32.4% 71%, 32.4% 73%, 31% 75.5%, 29% 76%); }
+.girl__mirror { position: absolute; inset: 0; transform: scaleX(-1); }
 .girl__drawing { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .girl__wave { animation: wave 1.8s ease-in-out infinite; }
 .girl__point { animation: point 1.6s ease-in-out infinite; }
@@ -398,6 +399,37 @@ input[type='range'] { padding: 0; border: 0; background: none; accent-color: var
   font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 700; letter-spacing: 0.08em; padding: 0.7rem 1.6rem; border-radius: 16px;
   background: var(--purple); color: #fff; text-shadow: 3px 3px 0 var(--pink-dark);
 }
+
+/* ---------- Ivie's birthday page ---------- */
+.birthday { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding-top: 92px; overflow: clip; text-align: center; }
+.birthday > * { position: relative; z-index: 1; }
+.birthday h1 { margin: 0; padding-inline: 1rem; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1; color: var(--pink-dark); text-shadow: 0 0 0 #fff, 3px 3px 0 #fff, 6px 6px 0 #f9c43f; }
+.birthday__wish { max-width: 60rem; margin: 1rem auto 0; text-wrap: balance; padding-inline: 1rem; font-size: 1.15rem; font-weight: 700; }
+.birthday__girls { --pad-y: 0px; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; align-items: end; margin-top: auto; padding-inline: 0.5rem; }
+.birthday__girls .girl { width: min(230px, 100%); margin: 6.5rem 0 0; }
+.birthday__girls .girl__says { max-width: min(11rem, 36vw); padding: 0.35rem 0.8rem; font-size: 0.95rem; }
+.birthday__girls .girl:nth-child(3) { grid-column: 1 / -1; order: -1; width: min(330px, 84vw); margin-top: 7.5rem; }
+.birthday__girls .girl:nth-child(3) .girl__says { font-size: 1.15rem; max-width: 90vw; }
+/* On phones each row stands on its own shelf. */
+.birthday__girls .girl::after { content: ''; position: absolute; top: 100%; left: 50%; width: 52vw; height: 5px; background: #fff; transform: translateX(-50%); }
+.birthday__girls .girl:nth-child(3)::after { width: 100vw; }
+.birthday__floor { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1rem; padding: 0.7rem; border-top: 5px solid #fff; background: repeating-linear-gradient(90deg, #f58fb1 0 26px, #f9b8d0 26px 52px); }
+@media (min-width: 861px) {
+  .birthday__girls { grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; width: min(1700px, 100%); margin-inline: auto; }
+  .birthday__girls .girl { width: 108%; margin-top: 7rem; }
+  .birthday__girls .girl::after { display: none; }
+  .birthday__girls .girl:nth-child(4) { z-index: 2; }
+  .birthday__girls .girl__says { max-width: min(11rem, 14vw); }
+  .birthday__girls .girl:nth-child(3) { grid-column: auto; order: 0; z-index: 2; width: clamp(240px, (100svh - 400px) / 1.34, 100%); margin-top: 6rem; }
+}
+.flame { animation: flame 0.9s ease-in-out infinite alternate; }
+.flame:nth-of-type(2n) { animation-delay: -0.4s; }
+.smoke { opacity: 0; }
+.blown .flame { display: none; }
+.blown .smoke { animation: smoke 2.2s ease-out; }
+.birthday > .birthday__sky { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+@keyframes smoke { 0% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-9px); } }
+@keyframes flame { 0% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(0.9, 1.12) rotate(3deg); } 100% { transform: scale(1.06, 0.92) rotate(-2deg); } }
 
 /* ---------- Order status ---------- */
 .status-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.2rem; flex-wrap: wrap; }

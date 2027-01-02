@@ -2,15 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { SeasonContext } from './context';
 import { startEffect } from './effects';
-import { previewSeason, seasonFor, themeOf } from './themes';
+import { previewSeason, seasonFor, themeOf, type SeasonId } from './themes';
 import './season.css';
 
 const preview = previewSeason(window.location.search);
 const currentSeason = () => preview ?? seasonFor(new Date());
 
-/** Wraps the buyer pages: applies this month's theme and its background animation. Owner pages stay plain. */
-export function BuyerLayout() {
-  const [season, setSeason] = useState(currentSeason);
+/** Wraps the buyer pages: applies this month's theme (or `always`) and its background animation. Owner pages stay plain. */
+export function BuyerLayout({ always }: { always?: SeasonId }) {
+  const [month, setSeason] = useState(currentSeason);
+  const season = always ?? month;
   const canvas = useRef<HTMLCanvasElement>(null);
 
   // A tab left open past midnight on the last of the month picks up the new theme.

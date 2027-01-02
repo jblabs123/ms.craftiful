@@ -5,6 +5,7 @@ import type { OrderStatus } from '@craftiful/shared';
 import { useCart } from '../cart';
 import { api, errorMessage, ownerToken } from '../api';
 import { CONTACT_EMAIL, FACEBOOK_URL } from '../brand';
+import { isIviesBirthday } from '../season/birthday';
 
 export function FacebookLink() {
   return (
@@ -192,7 +193,7 @@ export function FileInput({
   );
 }
 
-/** One box for both tracking numbers and the owner's private code. */
+/** One box for both tracking numbers and the owner's private code. On her birthday, typing "ivie" opens her page. */
 export function TrackOrderForm({ autoFocus, onDone }: { autoFocus?: boolean; onDone?: () => void }) {
   const navigate = useNavigate();
   const [code, setCode] = useState('');
@@ -201,6 +202,11 @@ export function TrackOrderForm({ autoFocus, onDone }: { autoFocus?: boolean; onD
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (code.trim().toLowerCase() === 'ivie' && isIviesBirthday()) {
+      navigate('/happy-birthday');
+      onDone?.();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {

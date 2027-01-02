@@ -16,6 +16,8 @@ export interface Outfit {
   confetti?: m.Motif[];
   /** What she holds while she explains the steps, in % of the picture, with 0,0 in her fist. It is drawn behind her fingers. */
   prop?: string;
+  /** Drawn in front of her, in % of the picture. */
+  front?: string;
 }
 
 const put = (motif: m.Motif, x: number, y: number, size: number, turn = 0) =>
@@ -30,19 +32,25 @@ const band = (color: string, width: number, drop = 0) => line(`M-24 ${14 + drop}
 /** Points along that headband, from her left to her right: -1 to 1. */
 const onBand = (t: number): [number, number] => [24 * t, 2 + 12 * t * t];
 
+/** A striped party hat, tilted to one side of her bun. */
+const partyHat = (base: string, edge: string, wide: string, thin: string, pompom: m.Motif) => {
+  const cone = 'M-9 0Q0 3.5 9 0L0 -25Z';
+  return (
+    `<g transform="translate(17 3)rotate(24)"><clipPath id="party"><path d="${cone}"/></clipPath>${shape(cone, base, edge)}` +
+    `<g clip-path="url(#party)">${line('M-12 -1L12 -7M-12 -9L12 -15M-12 -17L12 -23', wide, 2.6)}${line('M-12 -5L12 -11M-12 -13L12 -19', thin, 1.6)}</g>` +
+    `${put(pompom, 0, -26, 15)}<circle cy="-26" r="2.6" fill="#fff"/>${line('M-9 0Q0 3.5 9 0', '#fff', 2.2)}</g>`
+  );
+};
+
 const HEADWEAR: Partial<Record<SeasonId, () => Omit<Outfit, 'picture'>>> = {
   'new-year': () => {
     const [red, blue, gold] = ['#d2453f', '#2b5fb0', '#f3c44f'];
-    const cone = 'M-9 0Q0 3.5 9 0L0 -25Z';
     return {
       tall: 6,
       greeting: 'Happy New Year!',
       confetti: [m.star(gold), m.burst(red, blue), m.star(red), m.streamer(blue), m.star(blue), m.burst(blue, gold)],
       prop: put(m.sparkler(), 1, -18, 42, 6),
-      headwear:
-        `<g transform="translate(17 3)rotate(24)"><clipPath id="party"><path d="${cone}"/></clipPath>${shape(cone, gold, '#8a5a12')}` +
-        `<g clip-path="url(#party)">${line('M-12 -1L12 -7M-12 -9L12 -15M-12 -17L12 -23', red, 2.6)}${line('M-12 -5L12 -11M-12 -13L12 -19', blue, 1.6)}</g>` +
-        `${put(m.burst(red, gold), 0, -26, 15)}<circle cy="-26" r="2.6" fill="#fff"/>${line('M-9 0Q0 3.5 9 0', '#fff', 2.2)}</g>`,
+      headwear: partyHat(gold, '#8a5a12', red, blue, m.burst(red, gold)),
     };
   },
   valentines: () => ({
@@ -121,5 +129,81 @@ const HEADWEAR: Partial<Record<SeasonId, () => Omit<Outfit, 'picture'>>> = {
   }),
 };
 
-export const outfitFor = (season: SeasonId): Outfit =>
-  season === 'original' ? { picture: '/ivie-poses.webp' } : { picture: `/ivie-${season}.webp`, ...HEADWEAR[season]?.() };
+/* ---------- Ivie's birthday page: every girl has her own outfit ---------- */
+
+const balloon = (x: number, y: number, color: string, turn: number) =>
+  line(`M0 0Q${x * 0.9} ${y * 0.45} ${x} ${y + 13}`, '#a06a7c', 0.5) + put(m.balloon(color), x, y, 30, turn);
+
+/** One half, and its mirror image around `axis`. */
+const both = (axis: number, half: string) => `${half}<g transform="translate(${2 * axis} 0)scale(-1 1)">${half}</g>`;
+
+/** Her hand in its cuff, holding the left side of something. */
+const HAND =
+  shape('M31 121C34 119.800 38 120.500 39.300 122.300C40.300 123.800 39.800 125 38.600 125.400C39.400 126.800 38.400 128.300 36.900 128.300C36.400 129.700 34.500 130.200 32.500 129.600L29 128Z', '#fdd3b0', '#9c5138') +
+  line('M38.600 125.400C37.500 125.700 36.400 125.600 35.400 125.200M36.900 128.300C36 128.400 35.200 128.200 34.500 127.800', '#9c5138', 0.5) +
+  shape('M25.500 118.500C27 117 30.500 117.500 32 119.500C33.800 122.500 33.800 127.500 32 131C30.500 133 27.500 133.300 26 132C28 127.500 27.800 122.500 25.500 118.500Z', '#fff4f2', '#c58a98') +
+  line('M28.200 119.500C30 123 30 128 28.600 131.500M30.400 119.800C31.900 123 31.900 127.600 30.600 130.800', '#e6c3cb', 0.5);
+
+/** The cake, her sleeves and her hands. It continues below the picture, where the `cake` pose makes room for it. */
+const holdingCake = () => {
+  const [pink, edge] = ['#e96a8d', '#6b2a33'];
+  const heartsOn = (list: [number, number, boolean][]) => list.map(([x, y, dark]) => put(m.heart(dark ? '#b32347' : '#fff'), x, y, 2.6)).join('');
+  const drips = (left: number, right: number, y: number, n: number) => {
+    const w = (right - left) / n;
+    return `M${left} ${y}V${y + 3}` + Array.from({ length: n }, (_, i) => `q${w / 2} ${i % 2 ? 3.4 : 5.6} ${w} 0`).join('') + `V${y}Z`;
+  };
+  const candle = (x: number, color: string) =>
+    `<rect x="${x - 1}" y="87" width="2" height="9" rx=".6" fill="${color}"/>${line(`M${x - 1} 91.5L${x + 1} 90M${x - 1} 94.5L${x + 1} 93`, '#fff', 0.6)}${line(`M${x} 87V85.8`, '#5a3a2a', 0.4)}` +
+    `<g class="flame" style="transform-origin:${x}px 86px"><circle cx="${x}" cy="84" r="3.4" fill="#ffd76a" opacity=".35"/><path d="M${x} 80.500C${x + 2.4} 83.500 ${x + 1.7} 86 ${x} 86C${x - 1.7} 86 ${x - 2.4} 83.500 ${x} 80.500Z" fill="#ffb02e"/><path d="M${x} 83C${x + 1.1} 84.500 ${x + 0.8} 86 ${x} 86C${x - 0.8} 86 ${x - 1.1} 84.500 ${x} 83Z" fill="#fff3b8"/></g>` +
+    `<path class="smoke" d="M${x} 85C${x - 2} 82 ${x + 2} 80 ${x} 77C${x - 1.5} 75 ${x + 1} 73.500 ${x} 72" fill="none" stroke="#a99aa8" stroke-width=".9" stroke-linecap="round"/>`;
+  return (
+    // Her body below the picture
+    `<path d="M28.300 97H78.700V135H28.300Z" fill="${pink}"/>` +
+    // The cake
+    `<ellipse cx="53" cy="125.500" rx="27" ry="3.600" fill="#fff" stroke="#d9a0b0" stroke-width=".7"/>` +
+    shape('M34 109V123Q53 127.500 72 123V109Z', '#ffd9e5', '#c9708c') + shape(drips(34, 72, 108.500, 7), '#fff', '#e0a3b5') +
+    shape('M34 109Q53 104.500 72 109Q53 113 34 109Z', '#fff', '#e0a3b5') +
+    shape('M41 97V109Q53 112 65 109V97Z', '#fff0c9', '#cf9d4e') + shape(drips(41, 65, 96.800, 5), '#f58fb1', '#c9557c') +
+    shape('M41 97Q53 93.500 65 97Q53 100 41 97Z', '#f58fb1', '#c9557c') +
+    [47, 53, 59].map((x, i) => candle(x, ['#8a6fd1', '#e9569c', '#4aa6d8'][i])).join('') +
+    `<text x="53" y="121.300" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="7.200" letter-spacing=".6" fill="#c2367f">IVIE</text>` +
+    [36, 41.7, 47.4, 53, 58.6, 64.300, 70].map((x, i) => `<circle cx="${x}" cy="${124 + 1.6 * (1 - ((x - 53) / 17) ** 2)}" r="1.700" fill="${i % 2 ? '#fff' : '#f58fb1'}" stroke="#d9819c" stroke-width=".35"/>`).join('') +
+    // Her arms, with her hands on the plate
+    both(
+      53,
+      shape('M27.500 97C20 99 14.500 108 14 118C13.700 127 18 132 24 132C28 132 31 130 33 127L28.500 118.500C29.500 112 29.500 105 30 98Z', pink, edge) +
+      heartsOn([[22, 107, false], [18.500, 117, true], [25.500, 115, true], [22.500, 125, false]]) +
+      HAND,
+    )
+  );
+};
+
+const giftBox = () =>
+  shape('M37 91H71V101H37Z', '#9fd8e8', '#3f86a0') + shape('M35 86H73V92H35Z', '#bfe8f2', '#3f86a0') + '<path d="M51 86H57V101H51Z" fill="#e9569c"/>' +
+  shape('M54 86C49 77 38 78 41 83.500C43 86.500 49 86.500 54 86ZM54 86C59 77 70 78 67 83.500C65 86.500 59 86.500 54 86Z', '#f07fb0', '#b3336f') + '<circle cx="54" cy="85.500" r="2.300" fill="#e9569c" stroke="#b3336f" stroke-width=".6"/>' +
+  both(54, `<g transform="translate(3.500 -30)">${HAND}</g>`);
+
+const crown = () =>
+  shape('M-15 3L-18 -13L-8 -6L0 -19L8 -6L18 -13L15 3Q0 -2 -15 3Z', '#f9cf57', '#a8741a') + line('M-14.500 0Q0 -5 14.500 0', '#fff0b3', 1.2) +
+  [[-18, -14, '#e9569c'], [0, -20, '#e9569c'], [18, -14, '#e9569c']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.200" fill="${c}" stroke="#a8741a" stroke-width=".5"/>`).join('') +
+  put(m.heart('#e9569c'), 0, -7, 6) + put(m.dot('#8a6fd1'), -9, -3.5, 3) + put(m.dot('#8a6fd1'), 9, -3.5, 3);
+
+const confetti = [m.heart('#e9569c', '#fff'), m.balloon('#8a6fd1'), m.star('#f9c43f'), m.balloon('#e9569c'), m.cupcake(), m.star('#4aa6d8')];
+
+export const BIRTHDAY = {
+  cake: { picture: '/ivie-valentines.webp', tall: 10, confetti, headwear: `<g transform="translate(0 -12)">${crown()}</g>`, front: holdingCake() },
+  cheer: { picture: '/ivie-mothers-day.webp', tall: 6, confetti, headwear: partyHat('#f9cf57', '#8a5a12', '#e9569c', '#8a6fd1', m.burst('#e9569c', '#f9cf57')) },
+  gift: { picture: '/ivie-pride.webp', tall: 6, confetti, headwear: partyHat('#7cc9e6', '#2f6f8c', '#fff', '#e9569c', m.burst('#4aa6d8', '#e9569c')), front: giftBox() },
+  balloons: {
+    picture: '/ivie-pride.webp', tall: 6, confetti,
+    headwear: partyHat('#f58fb1', '#9c3a5d', '#fff', '#f9cf57', m.burst('#e9569c', '#f9cf57')),
+    prop: balloon(2, -50, '#4aa6d8', -8) + balloon(21, -47, '#f9c43f', 12) + balloon(12, -62, '#e9569c', 2),
+  },
+  joy: { picture: '/ivie-mothers-day.webp', tall: 6, confetti, headwear: partyHat('#b79ae8', '#553a93', '#fff', '#f9cf57', m.burst('#8a6fd1', '#f9cf57')) },
+} satisfies Record<string, Outfit>;
+
+export const outfitFor = (season: SeasonId): Outfit => {
+  if (season === 'original') return { picture: '/ivie-poses.webp' };
+  if (season === 'birthday') return BIRTHDAY.cheer;
+  return { picture: `/ivie-${season}.webp`, ...HEADWEAR[season]?.() };
+};

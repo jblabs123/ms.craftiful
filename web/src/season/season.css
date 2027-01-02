@@ -64,3 +64,6 @@ html[data-season]:not([data-season='original']) {
 }
 [data-season] .tint :is(.how b, .how span) { --halo: var(--blush); }
 [data-season] .cta p { --halo: var(--orange); }
+[data-season='birthday'] {
+  --ink: #40203a; --cream: #fff7fa; --orange: #f9c43f; --pink: #e9569c; --pink-dark: #c2367f; --blush: #ffe3ee; --purple: #6a3bab;
+}
